@@ -1,0 +1,112 @@
+#cloud-config
+# See the autoinstall documentation at:
+# https://canonical-subiquity.readthedocs-hosted.com/en/latest/reference/autoinstall-reference.html
+autoinstall:
+  version: 1
+  apt:
+    geoip: true
+    preserve_sources_list: false
+    primary:
+    - arches:
+      - default
+      uri: http://archive.ubuntu.com/ubuntu/
+    security:
+    - arches:
+      - amd64
+      - i386
+      uri: http://security.ubuntu.com/ubuntu/
+    - arches:
+      - s390x
+      - arm64
+      - armhf
+      - powerpc
+      - ppc64el
+      - riscv64
+      uri: http://ports.ubuntu.com/ubuntu-ports
+  codecs:
+    install: false
+  drivers:
+    install: false
+  kernel:
+    package: linux-generic
+  keyboard:
+    layout: us
+    toggle: null
+    variant: ''
+  locale: en_us.utf-8
+  network:
+    ethernets:
+      nics:
+        dhcp-identifier: mac
+        dhcp4: true
+        dhcp4-overrides:
+          use-hostname: true
+        dhcp6: false
+        link-local: []
+        match:
+          name: e*
+        optional: true
+    renderer: networkd
+    version: 2
+  oem:
+    install: auto
+  packages:
+  - ca-certificates
+  - cloud-guest-utils
+  - cloud-init
+  - qemu-guest-agent
+  - curl
+  - e2fsprogs
+  - iproute2
+  - openssh-server
+  - perl
+  - python3
+  - rsync
+  - sudo
+  - unzip
+  - ipmitool
+  - nfs-client
+  - cifs-utils
+  - cpufrequtils
+  - jq
+  - python3-pip
+  - python3-venv
+  - python3-virtualenv
+  - python3-pandas
+  ssh:
+    allow-pw: true
+    authorized-keys: []
+    install-server: true
+  storage:
+    swap:
+      size: 0
+    layout:
+      name: direct
+      #match:
+      #  path: /dev/vda
+      #  path: /dev/nvme0n1
+  updates: all
+  user-data:
+    disable_root: false
+    groups:
+    - docker:
+      - adminuser
+    timezone: asia/kolkata
+    users:
+    - default
+    - gecos: Admin User
+      groups: docker, sudo
+      lock_passwd: false
+      name: adminuser
+      passwd: $6$meta$Epad6iO0J2U3Fsl6rK1dLi3e6HYxuc//7CZIjPmxcGr8KB68MAWX/sAW2eHvDcmKu90j5p9iURCG3/EwP1u/k0
+      primary_group: users
+      shell: /bin/bash
+  package_update: true
+  package_upgrade: true
+  early-commands:
+    - systemctl stop ssh.service
+  late-commands:
+    - curtin in-target --target=/target -- wget --no-proxy -P /root http://some-host/scripts/basesetup.sh
+    - curtin in-target --target=/target -- bash /root/basesetup.sh
+    - curtin in-target --target=/target -- ln -sf /usr/share/zoneinfo/Asia/Kolkata /etc/localtime
+    
